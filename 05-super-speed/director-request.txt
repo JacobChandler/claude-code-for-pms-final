@@ -1,0 +1,10 @@
+Hi,
+
+Thanks for tracing the quiet-responder problem into the routing code. Engineering says the fix is small enough to ship this afternoon, but I don't want us to quietly change a number and call it handled. Wen left a note next to that code years ago asking whether it should work this way, and nobody came back to it.
+
+Before anyone touches the code, I'd like to see what we would build instead, from the point of view of the person it happens to.
+
+Can you put together a one-pager? Something rough is fine, and something I can click through is even better.
+
+Thanks,
+Helen
