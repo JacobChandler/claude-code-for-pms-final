@@ -90,3 +90,10 @@ The Q3 roadmap was last reviewed on 30 Jun 2026, and every item is still owned b
 1. Write down how Dispatch decides who gets pinged. Nothing written exists.
 2. Settle with Helen which items squeezed out of 4.2 are still Q3 commitments.
 3. Expect tickets about console filter persistence. Priya calls them cosmetic noise.
+
+- The routing code (`00-rook/code/dispatch-routing`) is the source of truth for ranking. In 4.2, `config.py` moved proximity 0.45→0.60, acceptance 0.40→0.25 and the ping wait 90→60s.
+- In `history.py` a missed ping costs −0.12, the same as a refusal. A taken ping earns only +0.08, and scores never fade (a 2019 TODO). Pinging stops at the first yes, so low-ranked responders may never be pinged.
+- Working hypotheses, not yet checked against data: the 60s wait drives the "gone before I could answer" tickets, and the reweighting drops reliable far-away responders, driving "my phone never goes off".
+- Still open: Ravi's taken/turned-down/missed split before and after 12 Aug, plus prior Augusts; Wen on whether missed = turned down was intended; Helen on Availability Confidence and the stale roadmap.
+- Not yet read: the Customer interviews database and Research page, rook-database tables, Security Policy 4.1.
+- Docs written this session: `30-day-plan.md`, `how-dispatch-picks-who-to-ping.md` (draft for Wen), `dispatch-callout-flow.md` (Mermaid diagram).
