@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release 4.2: fixing who gets pinged</title>
+<style>
+  :root { --ink:#1f1e1c; --muted:#6b6a65; --rule:#e3e1da; --accent:#185FA5; --accent-bg:#E6F1FB; --warn:#A32D2D; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#f0efec; --muted:#a3a29c; --rule:#383835; --accent:#85B7EB; --accent-bg:#0C2A47; --warn:#F09595; } body { background:#151515; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 -apple-system, "Segoe UI", system-ui, sans-serif; color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:40px 28px 48px; }
+  h1 { font-size:26px; font-weight:600; margin:0 0 4px; letter-spacing:-0.01em; }
+  .by { color:var(--muted); font-size:13px; margin:0 0 20px; }
+  .decision { background:var(--accent-bg); border-left:4px solid var(--accent); padding:12px 16px; margin:0 0 24px; }
+  .decision b { color:var(--accent); }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); font-weight:600; margin:22px 0 6px; padding-top:14px; border-top:1px solid var(--rule); }
+  p { margin:0; }
+  ol { margin:4px 0 0; padding-left:20px; }
+  li { margin:0 0 6px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0 0; }
+  .stat { border:1px solid var(--rule); border-radius:8px; padding:8px 10px; }
+  .stat .n { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .stat .l { font-size:12px; color:var(--muted); line-height:1.35; }
+  .tag { font-size:12px; color:var(--muted); font-weight:400; }
+  @media (max-width:600px) { .stats { grid-template-columns:repeat(2,1fr); } }
+  @media print { main { padding:0; max-width:none; } body { font-size:12.5px; } h1 { font-size:22px; } .decision { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Release 4.2: fixing who gets pinged</h1>
+  <p class="by">Jacob Chandler, Dispatch PM · Draft, 3 Dec 2026 · Data covers 29 Jun to 7 Sep 2026</p>
+
+  <div class="decision"><b>Decision needed:</b> approve a staged fix. First, a config-only change that charges less for a missed ping, sets the ping wait back to 90 seconds, and resets the four responders stuck at a score of 0. Then score decay, which needs a code change, in 4.3.</div>
+
+  <h2>1. Problem and current situation</h2>
+  <p>Since 4.2 shipped on 12 Aug, Dispatch has moved callouts away from some responders (four of them down to almost nothing) and onto others, and nearly one ping in five now expires before anyone answers. The share of pings taken fell from 77% to 64%, callouts nobody took doubled from 5.5% to 11.1%, and tickets about these problems went from none to 45 in four weeks. The change started on release day after six flat weeks, so the evidence points to the release rather than an August slump, and what we propose is a targeted fix, not a full revert.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">2.3% → 18%</div><div class="l">Pings missed, before vs after 12 Aug</div></div>
+    <div class="stat"><div class="n">77% → 64%</div><div class="l">Pings taken</div></div>
+    <div class="stat"><div class="n">5.5% → 11.1%</div><div class="l">Callouts nobody took</div></div>
+    <div class="stat"><div class="n">0 → 45</div><div class="l">Tickets about these two problems</div></div>
+  </div>
+
+  <h2>2. How we know: supporting data</h2>
+  <p>Missed pings jumped from 2.3% to 18% on release day itself, and all 15 “gone before I could answer” tickets match a real missed ping, with the gap before the next ping down from 92 to 62 seconds. Farlight, The Undertow, Vesper and Meteor Mite fell from about 12 pings a week to 0 or 1, while The Gale, Nightwell and Stormwrack rose by 30–60%. All four handler interviews raised these problems without being asked, and two of the four worst-hit responders appear only in the interviews, never in a ticket.</p>
+
+  <h2>3. What we want to do about it <span class="tag">· ranked by likelihood × impact, ease as tiebreaker</span></h2>
+  <ol>
+    <li><b>Score lock-out (most likely, most damaging):</b> a missed ping costs as much as a refusal and the cost never fades, which has locked four responders at a score of 0; we’d confirm it by checking Wen’s live scores against our rebuilt ones, and fix it by charging less for a miss, resetting those four, and adding decay.</li>
+    <li><b>Ping wait too short (likely, easy to fix):</b> 60 seconds isn’t long enough for some responders to reach their phone, which sets off the misses; we’d confirm it with answer times from engineering before and after 12 Aug, and fix it by going back to 90 seconds.</li>
+    <li><b>Proximity skew (less certain, smaller):</b> proximity now counts for more, and travel estimates for flight-capable responders are about six times too high; we’d confirm it by re-ranking a sample of callouts with corrected estimates, and fix the estimates before touching the weights.</li>
+  </ol>
+
+  <h2>4. Gaps in our understanding</h2>
+  <p>We don’t know why those four responders missed so much in release week, whether treating a miss as a refusal was intended, or why 21 callouts stopped after one missed ping with no one else asked. Our score figures are rebuilt from the code using an assumed starting value rather than read from the live system. The data stops on 7 Sep with no earlier August to compare against, so we can’t see the last three months, fully rule out seasonality, or tell whether Supply’s maintenance booking was affected.</p>
+
+  <h2>5. Next steps</h2>
+  <p>Get Helen’s approval for the staged fix, and agree whether the config change can ship before 4.3. Ask Wen whether treating a miss as a refusal was intended and for live scores and answer times, and ask Ravi for the official weekly numbers since August plus earlier Augusts. Review the doubled rate of unfilled callouts with Marcus, reply to the open tickets, and let the quiet responders know their accounts are active.</p>
+</main>
+</body>
+</html>

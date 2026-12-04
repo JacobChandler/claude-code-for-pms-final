@@ -97,3 +97,9 @@ The Q3 roadmap was last reviewed on 30 Jun 2026, and every item is still owned b
 - Still open: Ravi's taken/turned-down/missed split before and after 12 Aug, plus prior Augusts; Wen on whether missed = turned down was intended; Helen on Availability Confidence and the stale roadmap.
 - Not yet read: the Customer interviews database and Research page, rook-database tables, Security Policy 4.1.
 - Docs written this session: `30-day-plan.md`, `how-dispatch-picks-who-to-ping.md` (draft for Wen), `dispatch-callout-flow.md` (Mermaid diagram).
+- Module 2 (pings table): missed pings went from 2.3% to 18% on 12 Aug itself; the gap before the next ping after a miss went from 92s to 62s; callouts nobody took doubled (5.5% → 11.1%), and 21 of them stopped after one missed ping with no one else asked.
+- Four responders collapsed from about 12 pings a week to 0–1: Farlight, The Undertow, Vesper and Meteor Mite. Replaying pings through `history.py` puts each of their scores at 0 by late Aug with no way back. The Gale, Nightwell, Stormwrack, Falkirk, Vantage and Ironvale picked up the work.
+- Ticket and interview checks: all 15 "gone before answer" tickets match real missed pings. The 30 "quiet" tickets come from just 4 handlers (Farlight, Undertow, Ashgrove, Halfmoon). Vesper and Meteor Mite appear only in the interviews (Dot, Kip), never in a ticket.
+- Flight-capable responders (Vesper, The Gale, Falkirk) have system travel estimates about 6× their real times (`travel_times` table).
+- Still open: why those four missed so much in release week, why callouts stop after one miss, and answer-time data (not in the database; ask engineering). Ranked hypotheses: score lock-out > ping wait too short > proximity skew.
+- Module 2 docs: `02-super-hearing/4.2-strategy-one-pager.md` and `.html` (asks Helen to approve a staged fix: smaller miss penalty, 90s wait, reset the four, decay in 4.3), plus `4.2-hype-video.html`.
