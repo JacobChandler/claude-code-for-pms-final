@@ -45,8 +45,8 @@ can you analyze both the share of all pings each responder received, and how man
 
 ## What I found
 
-**Lab A, the pings:** The number we would defend is ___, and it came from ___.
+**Lab A, the pings:** The number we would defend is the weekly share of pings taken, which fell from 75–78% to 54% in the week 4.2 shipped, and it came from the rook-database pings table (taken ÷ all pings, by week, 29 Jun – 6 Sep).
 
 **Lab B, the pings and the tickets:** The pings and the tickets tell the same story, in two parts: the change users are feeling (pings gone before they can answer, and some phones gone quiet) and the root of the issue (missed pings jumped after the 60s wait, and the score treats a miss like a refusal and never recovers, which locked out Farlight, The Undertow, Vesper and Meteor Mite).
 
-**Lab C, one responder:** What happened to ___ was ___.
+**Lab C, one responder:** What happened to Vesper was that the busiest responder before 4.2 started missing pings the week it shipped. Each miss cut the score like a refusal, other responders began getting pinged first even in Vesper's own Old Town, and by 1 Sep Vesper was down from about 14 pings a week to 1, with the score stuck at 0.

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch Routing Code Tour</title>
+<meta name="claude:search" content="A plain-English tour of the Rook Dispatch routing code, written at a fifth-grade level. It shows how a callout moves through five code files as a phone-tree loop, which settings changed in release 4.2, and what the code means for responders. Looks like a clean reference sheet with a station diagram, before-and-after bars and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference sheet for a PM team
+   IDEA a substitute-teacher phone tree: the office calls one person at a time down a line
+   PICTURE the five code files as stations on one loop, the "no / no answer" path circling back
+   COLOUR ice ground, deep ink, hot pink for the risky bits
+   TYPE Space Grotesk + Inter
+   LAYOUT title and finding across the top, station loop full width, then tables; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--soft:light-dark(#4b6a76,#9fbcc7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b5d6e1,#1d4a5c);--hot:#ff2e7e;--hotbg:light-dark(#ffe3ee,#3d1427);--was:light-dark(#9db8c2,#4d7383)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700;max-width:18ch}
+h2{font-size:26px;font-weight:700;margin-bottom:6px}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+.lede{font-size:17px;color:var(--soft);max-width:60ch}
+.lede b{color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.loop{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.stations{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;position:relative}
+.st{position:relative;padding:0 10px;text-align:left}
+.st .dot{width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 18px "Space Grotesk",sans-serif;position:relative;z-index:1}
+.st.hot .dot{background:var(--hot);color:#fff}
+.st::before{content:"";position:absolute;top:21px;left:54px;right:-10px;height:3px;background:var(--ink)}
+.st:last-child::before{display:none}
+.st code{display:block;font:600 14px "Space Grotesk",sans-serif;margin-top:12px}
+.st .job{font-size:14px;color:var(--soft);margin-top:2px}
+.st .kid{font-size:15px;margin-top:8px}
+.back{margin-top:20px;border-top:3px dashed var(--hot);padding-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.back b{color:var(--hot)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.sub{color:var(--soft);font-size:15px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) max-content;gap:6px 12px;align-items:center;margin-bottom:14px}
+.bar .lab{font-size:15px;font-weight:600}
+.track{position:relative;height:30px}
+.track span{position:absolute;left:0;height:12px;border-radius:3px}
+.track .was{top:0;background:var(--was)}
+.track .now{top:16px;background:var(--ink)}
+.track .now.hot{background:var(--hot)}
+.bar .val{font:600 15px "Space Grotesk",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.bar .val small{display:block;font:400 13px Inter,sans-serif;color:var(--soft)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-top:4px}
+.key i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.pt{border:1px solid var(--line);border-radius:10px;padding:14px}
+.pt .n{font:700 clamp(30px,4vw,40px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.pt .n.hot{color:var(--hot)}
+.pt p{font-size:14px;color:var(--soft);margin-top:6px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 14px Inter,sans-serif;color:var(--soft);padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:600;width:2.5em}
+tr.flag td{background:var(--hotbg)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--hot);color:#fff;white-space:nowrap}
+.tag.q{background:var(--ink);color:var(--bg)}
+code{font-family:"Space Grotesk",ui-monospace,monospace;font-weight:600}
+@media(max-width:860px){.top,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.stations{grid-template-columns:minmax(0,1fr);gap:18px}.st{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;padding:0}.st .dot{grid-row:span 3}.st code{margin-top:0}.st::before{top:44px;bottom:-18px;left:20px;right:auto;width:3px;height:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 8px;width:auto}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:600}.bar{grid-template-columns:minmax(0,1fr) max-content}.bar .track{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1>Dispatch calls responders one at a time, and never forgets a miss</h1>
+    <div>
+      <p class="lede">A plain-English tour of <code>dispatch-routing</code>. Think of it as a <b>substitute-teacher phone tree</b>: a class needs a teacher, and the office calls people down a line until someone says yes.</p>
+      <p class="note">Source: 00-rook/code/dispatch-routing, release 4.2. Module 4, X-Ray Vision.</p>
+    </div>
+  </div>
+
+  <div class="loop" aria-label="How one callout moves through the code">
+    <div class="stations">
+      <div class="st"><div class="dot">1</div><code>config.py</code><div class="job">The rule card</div><p class="kid">Sets how long the phone rings and what counts most.</p></div>
+      <div class="st"><div class="dot">2</div><code>availability.py</code><div class="job">Who's around?</div><p class="kid">Lists who's free and guesses travel time by road.</p></div>
+      <div class="st"><div class="dot">3</div><code>routing.py</code><div class="job">Line everyone up</div><p class="kid">Scores each person and sorts best first. Nobody is removed.</p></div>
+      <div class="st hot"><div class="dot">4</div><code>offer.py</code><div class="job">Make the calls</div><p class="kid">Rings the first person for 60 seconds, then the next.</p></div>
+      <div class="st hot"><div class="dot">5</div><code>history.py</code><div class="job">The yes-score</div><p class="kid">Yes: +0.08. No or no answer: −0.12. Never heals.</p></div>
+    </div>
+    <div class="back">
+      <span><b>If the answer is no, or the phone isn't answered in time:</b> the score drops, and the office calls the next person in line.</span>
+      <span><b>End of the line:</b> the callout goes unfilled.</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap grid2">
+  <div class="panel">
+    <h2>4.2 made closeness count more than reliability</h2>
+    <p class="sub">How much each thing counts when lining people up, before and after 12 Aug.</p>
+    <div id="weights"></div>
+    <div class="key"><span><i style="background:var(--was)"></i>Before 4.2</span><span><i style="background:var(--ink)"></i>4.2</span></div>
+  </div>
+  <div class="panel">
+    <h2>A miss costs more than a yes earns</h2>
+    <p class="sub">The points rules in <code>config.py</code> and <code>history.py</code>.</p>
+    <div class="pts">
+      <div class="pt"><div class="n">0.5</div><p>Where everyone's yes-score starts</p></div>
+      <div class="pt"><div class="n">+0.08</div><p>For saying yes</p></div>
+      <div class="pt"><div class="n hot">−0.12</div><p>For saying no <b>or not answering</b>. Same penalty either way.</p></div>
+      <div class="pt"><div class="n hot">60s</div><p>Phone rings this long, down from 90s</p></div>
+      <div class="pt"><div class="n">0 to 1</div><p>Score can't go outside this range</p></div>
+      <div class="pt"><div class="n">45 min</div><p>Further than this scores zero for closeness</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>The five files, in plain English</h2>
+  <p class="sub">What each file does, explained like you're 10.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>#</th><th>File</th><th>Its job</th><th>In kid terms</th><th>Changed in 4.2?</th></tr></thead>
+    <tbody>
+      <tr><td data-l="#">1</td><td data-l="File"><code>config.py</code></td><td data-l="Its job">Tuning values: ring time, weights, points</td><td data-l="In kid terms">The rule card on the office wall</td><td data-l="Changed in 4.2?"><span class="tag">Yes</span> ring 90→60s, closeness 0.45→0.60, yes-history 0.40→0.25</td></tr>
+      <tr><td data-l="#">2</td><td data-l="File"><code>availability.py</code></td><td data-l="Its job">Who's free, where they are, travel time. Supply reads it too.</td><td data-l="In kid terms">Checking who's home, and how long the drive is</td><td data-l="Changed in 4.2?">No. Road-based travel time came in 4.1.</td></tr>
+      <tr><td data-l="#">3</td><td data-l="File"><code>routing.py</code></td><td data-l="Its job">Scores everyone and sorts them best first</td><td data-l="In kid terms">Lining everyone up for the phone tree</td><td data-l="Changed in 4.2?">No. It reads the new weights.</td></tr>
+      <tr><td data-l="#">4</td><td data-l="File"><code>offer.py</code></td><td data-l="Its job">Pings one person, waits, moves down the list</td><td data-l="In kid terms">Making the calls, one at a time</td><td data-l="Changed in 4.2?">No. It reads the new 60s ring.</td></tr>
+      <tr><td data-l="#">5</td><td data-l="File"><code>history.py</code></td><td data-l="Its job">The running yes-score, from 0 to 1</td><td data-l="In kid terms">A report card that never gets erased</td><td data-l="Changed in 4.2?">No. The 2019 "should it heal?" note is still open.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>What the code tells us about responders</h2>
+  <p class="sub">Read straight from the code. Rows in pink are where the code could hurt people who did nothing wrong.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>#</th><th>What the code does</th><th>Plain English</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td data-l="#">1</td><td data-l="What the code does">A missed ping is scored exactly like a refusal</td><td data-l="Plain English">Not hearing your phone costs as much as saying no. One miss erases 1.5 yeses.</td><td data-l="Where"><code>history.py</code>, <code>offer.py</code></td></tr>
+      <tr class="flag"><td data-l="#">2</td><td data-l="What the code does">Ring time cut to 60s, penalty unchanged</td><td data-l="Plain English">Less time to answer, same punishment, so more people get marked down.</td><td data-l="Where"><code>config.py</code></td></tr>
+      <tr class="flag"><td data-l="#">3</td><td data-l="What the code does">Scores never drift back toward 0.5</td><td data-l="Plain English">A bad week follows you forever. Only taking jobs lifts the score, and you can't take jobs you're never offered.</td><td data-l="Where"><code>history.py</code> (2019 TODO)</td></tr>
+      <tr class="flag"><td data-l="#">4</td><td data-l="What the code does">Closeness weighted up, with travel time guessed by road</td><td data-l="Plain English">Being near now matters most. Anyone who doesn't travel by road can look much further away than they are.</td><td data-l="Where"><code>config.py</code>, <code>availability.py</code></td></tr>
+      <tr><td data-l="#">5</td><td data-l="What the code does">Pinging stops at the first yes</td><td data-l="Plain English">People near the bottom of the line may never get a call.</td><td data-l="Where"><code>offer.py</code></td></tr>
+      <tr><td data-l="#">6</td><td data-l="What the code does">The code keeps going down the whole list after a miss</td><td data-l="Plain English"><span class="tag q">Open question</span> Module 2 found 21 callouts that stopped after one miss with no one else asked. This code doesn't explain that. Ask Wen or Marcus.</td><td data-l="Where"><code>offer.py</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<script>
+{
+  const W=[
+    {lab:"Closeness",was:0.45,now:0.60,hot:true},
+    {lab:"Recent yeses",was:0.40,now:0.25,hot:true},
+    {lab:"Right skills",was:0.15,now:0.15,hot:false}
+  ];
+  const max=0.65;
+  const pct=v=>(v/max*100).toFixed(1)+"%";
+  const el=document.getElementById("weights");
+  el.innerHTML=W.map(w=>{
+    const d=w.now-w.was;
+    const chg=d===0?"no change":(d>0?"+":"−")+Math.abs(d).toFixed(2);
+    return `<div class="bar"><span class="lab">${w.lab}</span><div class="track"><span class="was" style="width:${pct(w.was)}"></span><span class="now${w.hot?" hot":""}" style="width:${pct(w.now)}"></span></div><span class="val">${w.was.toFixed(2)} → ${w.now.toFixed(2)}<small>${chg}</small></span></div>`;
+  }).join("");
+}
+</script>
+</body>
+</html>
