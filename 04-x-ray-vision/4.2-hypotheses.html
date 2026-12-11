@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4.2 Ranked Hypotheses</title>
+<meta name="claude:search" content="A working page of stack-ranked hypotheses for why Rook Dispatch release 4.2 caused missed pings and pushed some responders down the ranking. Shows each hypothesis with a High, Medium or Low confidence bar and the symptoms it explains, then evidence, tests, owners and fixes, a first check, an answer to an open question, a recommendation to ship the fixes together, and asks for each team member. Looks like a clean reference sheet with bars, cards and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a working sheet for an engineering regroup
+   IDEA a detective's suspect board, ranked: each suspect, the symptoms it explains, how to prove it
+   PICTURE ranked confidence bars with symptom chips beside each
+   COLOUR ice ground, deep ink, hot pink for the leading suspect (matches the code tour)
+   TYPE Space Grotesk + Inter
+   LAYOUT title and symptoms top, first check, ranked bars, cards, then decision and tables; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--soft:light-dark(#4b6a76,#9fbcc7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b5d6e1,#1d4a5c);--hot:#ff2e7e;--hotbg:light-dark(#ffe3ee,#3d1427);--mid:light-dark(#5b8494,#6f9aab)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px);font-weight:700;max-width:20ch}
+h2{font-size:26px;margin-bottom:6px}
+h3{font-size:20px}
+p{margin:0}
+ul{margin:4px 0 0;padding-left:18px}
+li{margin-bottom:4px}
+.band{padding-block:clamp(24px,3.5vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band.tight{padding-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.lede{font-size:17px;color:var(--soft);margin-top:14px;max-width:58ch}
+.lede b{color:var(--ink)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.draft{display:inline-block;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:14px}
+.syms{display:grid;gap:8px}
+.sym{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.sym b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 15px "Space Grotesk",sans-serif}
+.check{margin-top:26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;background:var(--hotbg);border:1px solid var(--hot);border-radius:14px;padding:18px 22px}
+.check .k{font:700 15px "Space Grotesk",sans-serif;background:var(--hot);color:#fff;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.board{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.board .sub{color:var(--soft);font-size:15px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:2em minmax(0,1.3fr) minmax(0,1fr) 8.5em;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.rk{font:700 22px "Space Grotesk",sans-serif}
+.nm{font-weight:600}
+.trk{height:14px;background:color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px;position:relative}
+.trk span{position:absolute;inset:0 auto 0 0;border-radius:3px;background:var(--mid)}
+.trk span.hot{background:var(--hot)}
+.lv{font:700 16px "Space Grotesk",sans-serif;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap;color:var(--soft)}
+.cards{display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card.lead{border-color:var(--hot)}
+.chead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:baseline;margin-bottom:12px}
+.chead .rk{font-size:30px}
+.chead .lv{font-size:20px}
+.card.lead .lv{color:var(--hot)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.pair div{border-left:3px solid var(--hot);padding:2px 0 2px 12px;font-size:15px}
+.pair b{display:block;font-family:"Space Grotesk",sans-serif}
+.intro{font-size:15px;margin-bottom:14px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;font-size:15px}
+h4{margin:0 0 2px;font:600 14px Inter,sans-serif;color:var(--soft)}
+.foot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+.split{margin-top:14px;font-size:14px;color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;font-size:15px}
+.panel h2{font-size:22px}
+.panel .tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--ink);color:var(--bg);margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 14px Inter,sans-serif;color:var(--soft);padding:10px 12px;border-bottom:2px solid var(--ink)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+code{font-family:"Space Grotesk",ui-monospace,monospace;font-weight:600;overflow-wrap:anywhere}
+.agree{margin-top:12px;font-size:15px}
+@media(max-width:860px){.top,.cgrid,.duo,.pair{grid-template-columns:minmax(0,1fr)}.foot{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.row{grid-template-columns:2em minmax(0,1fr)}.row .trk{grid-column:2/-1}.row .lv{grid-column:2/-1;text-align:left}.check{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:4px 8px}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:600}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="draft">Working draft v2 · revised after stakeholder review</span>
+      <h1>The 60s wait set off the misses, and an old rule kept them ranked low</h1>
+      <p class="lede">4.2 didn't create the miss penalty; it fed it. Five hypotheses, ranked by how likely each is to be a real cause, with confidence as <b>High / Medium / Low</b> because the numbers behind them are small.</p>
+      <p class="note">For Marcus, Wen, Nadia, Ravi and Sofia. Sources: dispatch-routing code, plus the Module 2–3 analysis of pings, travel times, tickets and interviews. Nothing here is confirmed by engineering yet. "n to confirm" marks counts still to pull.</p>
+    </div>
+    <div class="syms" aria-label="Symptoms to explain">
+      <div class="sym"><b>1</b><span><strong>Missed pings jumped</strong> from 2.3% to 18% on 12 Aug. Turned-down rates stayed flat.</span></div>
+      <div class="sym"><b>2</b><span><strong>4 responders sank:</strong> Farlight, The Undertow, Vesper and Meteor Mite fell from ~12 pings a week to 0–1. All 4 are at score 0 in our replay.</span></div>
+      <div class="sym"><b>3</b><span><strong>21 callouts stopped</strong> after one missed ping, with nobody else asked.</span></div>
+      <div class="sym"><b>4</b><span><strong>Ashgrove and Halfmoon went quiet</strong> with high scores. Their handlers are 2 of the 4 behind the 30 "phone never goes off" tickets.</span></div>
+    </div>
+  </div>
+
+  <div class="check">
+    <span class="k">First check</span>
+    <p><strong>Do scores survive a deploy?</strong> <code>history.py</code> keeps scores in memory (<code>_scores</code>). If the 12 Aug deploy restarted the service, everyone started 4.2 at 0.5, and the replay must start on 12 Aug. It decides how we read #1. Owner: Wen and Marcus, about a day.</p>
+  </div>
+
+  <div class="board">
+    <h2>The ranking</h2>
+    <p class="sub">Confidence each is a real cause, and which symptoms it explains.</p>
+    <div id="rank"></div>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap duo">
+  <div class="panel">
+    <span class="tag">Finding</span>
+    <h2>Nobody can see this happening</h2>
+    <p style="margin-top:8px">Responders aren't told they missed a ping or that their score fell. Handlers see no sign of a missed ping, a falling rank, or a callout that died after one ping. That's why this ran for two weeks before tickets surfaced it. It's also bigger than the tickets show: Vesper and Meteor Mite appear in interviews but never in a ticket, because quiet responders don't file them.</p>
+  </div>
+  <div class="panel">
+    <span class="tag">Unconfirmed until Wen answers</span>
+    <h2>Answer to Marcus's 14 Aug question</h2>
+    <ul style="margin-top:8px">
+      <li><strong>The code:</strong> the reweighting applies to everyone. People who turn jobs down and people who miss pings both cost −0.12, a rule that predates 4.2.</li>
+      <li><strong>The arithmetic:</strong> the reweighting <em>softened</em> the penalty. A miss moved rank by 0.40 × 0.12 = 0.048 under 4.1, and 0.25 × 0.12 = 0.030 under 4.2.</li>
+      <li><strong>Our read:</strong> the harm fell out of a shorter wait meeting an old rule. It doesn't look aimed at anyone. Intent is for Wen to say.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <h2>PM recommendation: ship the fixes together in 4.2.x</h2>
+  <p class="agree">One patch: <strong>restore 90s</strong> (Marcus signs off on <code>config.py</code>), <strong>split misses from refusals</strong> in <code>dispatch()</code> with tests, a <strong>one-time reset</strong> for the affected responders once the first check is answered, and an <strong>alert when a list runs out</strong>.</p>
+  <p class="agree"><strong>Why together:</strong> 90s alone won't lift scores that have already sunk, because nothing in the code restores them. Staging would leave the 4 ranked low for another week while the quiet-phone tickets keep coming. Wen and Nadia back this.</p>
+  <div class="scroll" style="margin-top:12px">
+  <table class="stack">
+    <thead><tr><th>Fix</th><th>Signal we watch to read it on its own</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Fix"><strong>90s wait</strong></td><td data-l="Signal">Missed-ping share and the answer-time distribution</td></tr>
+      <tr><td data-l="Fix"><strong>Miss/refusal split + reset</strong></td><td data-l="Signal">Rank position and pings per week for the affected responders</td></tr>
+      <tr><td data-l="Fix"><strong>Exhausted-list alert</strong></td><td data-l="Signal">Count of callouts that end with an exhausted list</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Trade-off: bundling means we can't fully separate which fix moved the overall number (Ravi's concern), so each fix has its own signal above. Ravi's staged option, 90s alone for a week first, was considered and not chosen.</p>
+  <p class="note">Also: log the reset and tell Helen (4.2 is locked). Watch missed-ping share, uncovered callouts and time-to-accept, not just acceptance. Leave <code>availability.py</code> out of any patch. Timebox: two weeks to confirm or kill #1.</p>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <h2>Considered, weakly supported</h2>
+  <div class="scroll" style="margin-top:12px">
+  <table class="stack">
+    <thead><tr><th>Hypothesis</th><th>Confidence</th><th>Why it's ranked down</th><th>What would change our mind</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Hypothesis"><strong>Seasonal: "August is always soft"</strong> (Priya)</td><td data-l="Confidence">Low</td><td data-l="Why it's ranked down">The jump happened on 12 Aug itself. Refusals stayed flat. July misses were 1–3%.</td><td data-l="What would change our mind">Ravi's August 2024 and 2025 numbers showing a similar rise. Our pings data starts 29 Jun 2026.</td></tr>
+      <tr><td data-l="Hypothesis"><strong>Responders are choosing to say no more</strong></td><td data-l="Confidence">Very low</td><td data-l="Why it's ranked down">Turned-down rates barely moved for anyone.</td><td data-l="What would change our mind">A rise in refusals in Ravi's official weekly numbers.</td></tr>
+      <tr><td data-l="Hypothesis"><strong>Something about hazmat-tolerant responders</strong></td><td data-l="Confidence">Low</td><td data-l="Why it's ranked down">All 4 are hazmat-tolerant, but 4 other hazmat-tolerant responders gained work.</td><td data-l="What would change our mind">A link between hazmat callouts and the early misses.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <h2>Asks for the team</h2>
+  <div class="scroll" style="margin-top:12px">
+  <table class="stack">
+    <thead><tr><th>Who</th><th>Ask</th><th>Settles</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Who"><strong>Wen</strong></td><td data-l="Ask">Do scores survive a deploy? Was scoring a miss as a refusal deliberate? What can end a callout outside <code>offer.py</code>? How is travel time estimated for flight-capable responders? What did wide-area responders ask for?</td><td data-l="Settles">First check, #1, #2, #4, Marcus's question</td></tr>
+      <tr><td data-l="Who"><strong>Marcus</strong></td><td data-l="Ask">Seconds-to-answer and push delivery logs before and after 12 Aug, by responder. Live score and rank history. Who owns the push service? Sign-off on 90s.</td><td data-l="Settles">#1, #3, #5</td></tr>
+      <tr><td data-l="Who"><strong>Ravi</strong></td><td data-l="Ask">Weekly taken / turned down / missed, Jun–Nov 2026, plus August 2024 and 2025, with n. How the coverage-gap metric is computed. The 4-vs-12 before/after comparison.</td><td data-l="Settles">#1, #2, seasonal</td></tr>
+      <tr><td data-l="Who"><strong>Nadia</strong></td><td data-l="Ask">Ashgrove and Halfmoon tickets by date and handler.</td><td data-l="Settles">#5</td></tr>
+      <tr><td data-l="Who"><strong>Sofia</strong></td><td data-l="Ask">How the app alerts on a ping, and whether 4.2 changed it. Whether handlers' saved filters hide responders. Interview detail on reaching the phone.</td><td data-l="Settles">#1, #3, #5</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<script>
+{
+  const SYM={1:"Missed pings",2:"4 sank",3:"Stops after 1 miss",4:"Ashgrove / Halfmoon"};
+  const W={"High":88,"Medium":58,"Medium-low to Medium":48,"Medium-low (High for Vesper)":40,"Low, flagged":24};
+  const H=[
+    {t:"The 60s wait set off the misses, and an old rule keeps those responders ranked low",lv:"High",s:[1,2],lead:true,
+     pair:[["1a · Trigger","The 60s wait turned slow answers into misses. A person has to notice, reach and answer, and push delivery time counts against the 60s: the clock starts after push_to_device() returns."],["1b · Amplifier","A pre-4.2 rule scores every miss as a refusal (−0.12 vs +0.08), with no decay (open 2019 TODO). ~5 misses reach 0; 1.5 yeses undo each miss. Nobody is removed, but low scorers rank below reliable takers and are rarely reached."]],
+     f:["Misses jumped on 12 Aug itself: 1–3% weekly in July, 21.5% in release week. The gap before the next ping went from 92s to 62s.","All 15 \"gone before I could answer\" tickets match real missed pings.","Aunt Dot's interview describes not reaching the phone in time.","The 4 went from 28% of pings to 9%, and 28% of callouts taken to 3% (n to confirm).","<code>dispatch()</code> calls <code>record_declined()</code> for every non-yes."],
+     a:["Same wait for everyone, yet the 4 missed 59% vs 14% (n to confirm). Why the misses landed on them is still open (see #3).","Release day bundled three changes, with no control group.","No answer-time data. Replay depends on the first check.","Doesn't explain the quiet-phone tickets on its own."],
+     test:"Seconds-to-answer before 12 Aug: share between 60s and 90s, by responder. The 4 vs the other 12, before and after, with n. Was anyone at 0 before August? (Replaying a smaller penalty only shows how the ranking would shift.)",own:"Marcus, Wen (answer times, live scores and rank history are engineering-owned)",fix:"Restore 90s. Split miss from refusal in dispatch() (one branch + record_missed(), with tests). One-time reset after the first check. Decay toward 0.5. Ships together in 4.2.x (see recommendation)."},
+    {t:"Callouts end silently when the ranked list runs out",lv:"Medium",n:"n = 21 callouts",s:[3],
+     f:["<code>dispatch()</code> has two exits: someone takes it, or the list runs out. A stop after one miss means a list of one.","<code>available_for(region, at)</code> only looks in the callout's region. Capability removes nobody, and there's no mutual aid.","An empty list returns <code>None</code>, and nothing in this repo alerts anyone: a handler-facing outage.","The lone responder still takes −0.12 for a callout nobody else could cover.","On 24 and 26 Aug, Vesper was the only one asked; those callouts went uncovered."],
+     a:["Rests on 21 callouts.","Holds only if nothing outside <code>offer.py</code> closes callouts. Downstream alerting is unconfirmed.","The code can't tell \"nobody could\" from \"nobody would\". Both return None, so how is coverage gap computed?"],
+     test:"For each of the 21, count the available responders in that region at that moment. Check what else can close a callout.",own:"Wen, Marcus",fix:"Alert the handler as soon as a list runs out. It changes no ranking, so it can ship now. Widen to neighbouring regions later (mutual aid, Q4)."},
+    {t:"Pings that never reach the phone, or never alert, are logged as missed",lv:"Medium-low to Medium",s:[1,2],
+     f:["<code>offer_to()</code> can't tell \"never buzzed\" from \"nobody tapped\". Both are MISSED.","The 4.2 duplicate-push fix shipped the same day the misses jumped.","The only hypothesis that could explain why the misses landed on these 4.","Fits \"my phone never goes off\" literally."],
+     a:["So far only timing supports it. The push code isn't in this repo, and the routing changelog doesn't mention the fix.","Unknown when \"missed\" is written, or whether that changed in 4.2."],
+     test:"Delivered vs displayed vs opened per ping, before and after 12 Aug, by responder, device and OS. Check when a miss is recorded.",own:"Marcus (push logs; who owns push), Sofia (how the app alerts)",fix:"Depends on the logs. Possibly a single re-alert inside the wait.",
+     split:"Reviewers split: Marcus and Sofia say Medium (cheap to check, the only candidate for the concentration). Wen, Nadia and Ravi say Medium-low (only timing supports it). It stays below #2, which rests on the code."},
+    {t:"Closeness counts more, and travel estimates are badly wrong for some responders",lv:"Medium-low (High for Vesper)",s:[2],
+     f:["Proximity weight 0.45 → 0.60.","Road estimates are ~6× real times for flight-capable responders (<code>travel_times</code> sample).","Scale: a 12-min error costs 0.6 × 12/45 ≈ 0.16 of rank, more than a score of 0 costs (0.125).","From 14 Aug, others were pinged ahead of Vesper even in Old Town."],
+     a:["The Gale and Falkirk are also flight-capable and gained work. Only Vesper of the 4 is flight-capable.","Road estimates shipped in 4.1 without trouble. 4.2 at most made the error matter more."],
+     test:"Re-rank identical August callouts using real travel times, under 4.1 and 4.2 weights.",own:"Wen (travel model; what wide-area responders asked for)",fix:"Estimates that know how a responder travels. It touches availability.py, which Supply reads: give Supply a heads-up, and keep it out of a patch. No live location (Security Policy 4.1)."},
+    {t:"Ashgrove and Halfmoon: still unexplained",lv:"Low, flagged",s:[4],
+     f:["Their scores stayed high, so #1 doesn't apply.","Possible causes: outranked by closer responders, or fewer callouts in their areas.","Console filters now persist (4.2). That can change what handlers <em>see</em>, but not who gets pinged (\"not in this service\"). Untested."],
+     a:["Their handlers are 2 of the 4 behind the 30 quiet-phone tickets: half the sources of the larger ticket theme, so don't sideline it."],
+     test:"Area callout volume, before and after 12 Aug. Their rank on callouts in their regions, and who was pinged instead. Availability windows. Tickets by date. Whether saved filters hide them.",own:"Engineering (rank), Nadia (tickets), Sofia (console filters)",fix:"Depends on the cause. If it's the proximity weight, it goes with #4."}
+  ];
+  const chips=h=>h.s.map(n=>`<span class="chip">${n} · ${SYM[n]}</span>`).join("")+(h.n?`<span class="chip">${h.n}</span>`:"");
+  const li=x=>`<ul>${x.map(i=>`<li>${i}</li>`).join("")}</ul>`;
+  document.getElementById("rank").innerHTML=H.map((h,i)=>`<div class="row"><span class="rk">${i+1}</span><div><div class="nm">${h.t}</div><div class="chips">${chips(h)}</div></div><div class="trk"><span class="${h.lead?"hot":""}" style="width:${W[h.lv]}%"></span></div><span class="lv">${h.lv}</span></div>`).join("");
+  document.getElementById("cards").innerHTML=H.map((h,i)=>`<article class="card${h.lead?" lead":""}"><div class="chead"><span class="rk">${i+1}</span><div><h3>${h.t}</h3><div class="chips">${chips(h)}</div></div><span class="lv">${h.lv}</span></div>${h.pair?`<div class="pair">${h.pair.map(p=>`<div><b>${p[0]}</b>${p[1]}</div>`).join("")}</div>`:""}<div class="cgrid"><div><h4>Evidence for</h4>${li(h.f)}</div><div><h4>Evidence against / gaps</h4>${li(h.a)}</div></div><div class="foot"><div><h4>Test to confirm or kill</h4><p>${h.test}</p></div><div><h4>Owner to ask</h4><p>${h.own}</p></div><div><h4>Possible fix</h4><p>${h.fix}</p></div></div>${h.split?`<p class="split">${h.split}</p>`:""}</article>`).join("");
+}
+</script>
+</body>
+</html>
