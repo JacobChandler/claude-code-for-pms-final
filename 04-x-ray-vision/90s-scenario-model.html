@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>90s Wait Scenario Model</title>
+<meta name="claude:search" content="A scenario model of what would have happened to Rook Dispatch release 4.2 if the ping wait had stayed at 90 seconds, and what 60 seconds would have done before the release. Shows weekly missed-ping lines for each scenario, the score paths of four responders as small multiples with a toggle, key figures and a results table. Looks like a newspaper graphics page with line charts and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a scenario model for an engineering regroup
+   IDEA a newspaper graphics desk "what if" page
+   PICTURE weekly missed-ping lines, actual vs three 90s scenarios, then four small multiples of score paths
+   COLOUR ice ground and ink (matches the hypotheses page), validated series colours: actual red, 100% blue, 60% aqua, 30% yellow
+   TYPE Space Grotesk + Inter
+   LAYOUT finding + figures top, main chart full width, small multiples in a 2x2 grid, then before-4.2, table, method */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f3f8);--soft:light-dark(#4b6a76,#9fbcc7);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b5d6e1,#1d4a5c);--grid:light-dark(#e6eff3,#16404f);
+--s0:light-dark(#ec4647,#eb6263);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#00b894,#00a888);--s3:light-dark(#f2a600,#d28e05);--s4:light-dark(#6a4ce2,#9887ef)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px);max-width:24ch}
+h2{font-size:24px;margin-bottom:4px}
+h3{font-size:17px}
+p{margin:0}
+.band{padding-block:clamp(22px,3.2vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band.tight{padding-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;color:var(--soft);margin-top:12px;max-width:68ch}
+.lede b{color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:12px;margin-top:22px}
+.fg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fg .k{font-size:14px;color:var(--soft)}
+.fg .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:4px}
+.fg .big{font:700 clamp(26px,3vw,34px)/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.fg .arrow{color:var(--soft);white-space:nowrap;font-size:15px}
+.fg .sub{font-size:13px;color:var(--soft);margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;align-items:end;margin-bottom:10px}
+.sub2{color:var(--soft);font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig.sm{min-height:200px}
+svg text{font:13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg .lab{font-weight:600;fill:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;line-height:1.4;white-space:nowrap;opacity:0;transition:opacity .1s;z-index:2}
+.tip b{font-family:"Space Grotesk",sans-serif}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.multi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;background:var(--bg)}
+.toggle button{font:600 14px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:99px;min-height:40px;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.toggle button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font:600 14px Inter,sans-serif;color:var(--soft);padding:9px 10px;border-bottom:2px solid var(--ink)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{margin:6px 0 0;padding-left:18px}
+li{margin-bottom:6px}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.multi{grid-template-columns:minmax(0,1fr)}.fig{min-height:280px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <span class="tag">Scenario model · Module 4 · hypothesis #1</span>
+  <h1>Going back to 90s only brings the four back if it saves most of the misses</h1>
+  <p class="lede">We replayed every ping from 29 Jun to 6 Sep through the real scoring rules, under three guesses for how many of the extra post-4.2 misses a <b>90-second wait</b> would have saved: <b>30%, 60% or 100%</b>. We also ran it the other way: what if <b>60 seconds</b> had been in place before 4.2. There's no answer-time data, so these are scenarios, not a forecast.</p>
+  <div class="figs" id="figs"></div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <div class="panel">
+    <div class="ph">
+      <div><h2>Missed pings, share of all pings each week</h2><p class="sub2">Scenarios match the actual line until the week of 10 Aug (4.2 shipped 12 Aug).</p></div>
+      <div class="legend" id="lg1"></div>
+    </div>
+    <div class="fig" id="f1"><svg></svg><div class="tip"></div></div>
+    <details><summary>Show the numbers as a table</summary><div class="scroll" id="t1"></div></details>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <div class="panel">
+    <div class="ph">
+      <div><h2>Recent-acceptance score of the four, by day</h2><p class="sub2">0 to 1; starts at 0.5. Scores can't fall below 0.</p></div>
+      <div class="toggle" role="group" aria-label="Score starting point">
+        <button id="bCarry" aria-pressed="true">Scores carried over</button>
+        <button id="bReset" aria-pressed="false">Reset to 0.5 on 12 Aug</button>
+      </div>
+    </div>
+    <div class="legend" id="lg2" style="margin-bottom:6px"></div>
+    <div class="multi" id="multi"></div>
+    <p class="note" id="togNote"></p>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap">
+  <h2>Results by scenario, 12 Aug to 6 Sep</h2>
+  <p class="sub2" style="margin-bottom:10px">Home-area rank: where each responder would sit for a callout in their own area under the 4.2 weights, at the end of the period (1 = pinged first). Each cell shows end score, then rank.</p>
+  <div class="scroll" id="t2"></div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap duo">
+  <div class="panel">
+    <h2>Before 4.2</h2>
+    <ul>
+      <li><strong>The amplifier had never kicked in.</strong> With 90s in place, no responder's replayed score fell below 0.30 before 12 Aug (the lowest was Farlight, briefly). The four ended July between 0.84 and 1.0. So nobody was stuck at 0 before 4.2, which answers Marcus's "was anyone at 0 before August?".</li>
+      <li><strong>Reverse scenario:</strong> if 60s had been in place from 29 Jun, and each responder missed at the extra rate they showed after 4.2, misses run at about 27% every week. All four of Farlight, The Undertow, Vesper and Meteor Mite hit 0 by 1–4 Jul.</li>
+      <li><strong>Caveat:</strong> this applies the four's post-4.2 miss rates (59%) to July. If something else drove those rates (hypothesis #3, push delivery), the reverse scenario overstates it.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <div class="ph"><div><h3>Missed pings each week: actual vs 60s from 29 Jun</h3></div><div class="legend" id="lg3"></div></div>
+    <div class="fig sm" id="f3" style="min-height:240px"><svg></svg><div class="tip"></div></div>
+  </div>
+</div>
+</section>
+
+<section class="band tight">
+<div class="wrap duo">
+  <div class="panel">
+    <h2>How the model works</h2>
+    <ul>
+      <li><strong>Extra misses:</strong> for each responder, misses after 12 Aug above their own pre-4.2 miss rate. A scenario turns 30%, 60% or 100% of those back into answers, spread evenly through the period.</li>
+      <li><strong>Answered how:</strong> a recovered ping becomes taken or turned down at that responder's own pre-4.2 split (about 70–87% taken).</li>
+      <li><strong>Callouts:</strong> if a recovered ping is taken, nobody later in that callout is pinged.</li>
+      <li><strong>Scores:</strong> every ping replayed through <code>history.py</code>: +0.08 taken, −0.12 turned down or missed, floor 0, ceiling 1, starting at 0.5 on 29 Jun.</li>
+      <li><strong>Rank:</strong> <code>routing.py</code> with the 4.2 weights, the system's travel estimates and the replayed scores. Callouts list no required tags, so capability counts as a full match.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <h2>What it can't tell us</h2>
+    <ul>
+      <li><strong>How much 90s really helps.</strong> That's the scenario guess. Answer-time data from Marcus would pin it down.</li>
+      <li><strong>Knock-on pings.</strong> A responder with a higher score would have been pinged first on later callouts. The model keeps who was pinged as it really happened, so it understates the recovery in the 60% and 100% cases. Read the rank column as "would they be back at the top", not as who would have taken what.</li>
+      <li><strong>Who was free.</strong> There's no availability data, so the rank compares against all 16 responders.</li>
+      <li><strong>The other fixes.</strong> This models the 90s wait only, not the miss/refusal split or the reset.</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const D={"actual":{"weekly":[{"week":"29 Jun","pings":172,"missed":1.7,"accepted":76.7,"uncovered":9,"callouts":141},{"week":"06 Jul","pings":170,"missed":2.4,"accepted":77.1,"uncovered":8,"callouts":139},{"week":"13 Jul","pings":174,"missed":3.4,"accepted":76.4,"uncovered":5,"callouts":138},{"week":"20 Jul","pings":176,"missed":2.8,"accepted":75.0,"uncovered":12,"callouts":144},{"week":"27 Jul","pings":170,"missed":2.4,"accepted":77.6,"uncovered":5,"callouts":137},{"week":"03 Aug","pings":172,"missed":1.2,"accepted":77.9,"uncovered":4,"callouts":138},{"week":"10 Aug","pings":177,"missed":21.5,"accepted":54.2,"uncovered":14,"callouts":110},{"week":"17 Aug","pings":158,"missed":17.7,"accepted":65.8,"uncovered":17,"callouts":121},{"week":"24 Aug","pings":162,"missed":14.8,"accepted":66.7,"uncovered":16,"callouts":124},{"week":"31 Aug","pings":165,"missed":12.7,"accepted":72.7,"uncovered":7,"callouts":127}],"uncovered":49,"oneMiss":21,"postPings":611,"postMissed":110,"carry":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.68,0.44,0.4,0.4,0.4,0.4,0.4,0.28,0.28,0.28,0.16,0.04,0.04,0.04,0.04,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.76,0.68,0.44,0.44,0.32,0.28,0.16,0.16,0.16,0.04,0.04,0.04,0.04,0.04,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.84,0.8,0.84,0.68,0.76,0.76,0.64,0.64,0.64,0.64,0.28,0.16,0.16,0.04,0.04,0.04,0.04,0.04,0.04,0.0,0.0,0.0,0.0,0.0,0.0],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.88,0.64,0.52,0.68,0.56,0.56,0.44,0.52,0.4,0.4,0.28,0.28,0.28,0.28,0.28,0.16,0.16,0.04,0.04,0.04,0.04,0.04,0.04,0.04,0.0,0.0]},"reset":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.34,0.1,0.08,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.38,0.3,0.06,0.06,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.38,0.34,0.38,0.22,0.3,0.3,0.18,0.18,0.18,0.18,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.38,0.14,0.02,0.18,0.06,0.06,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"endCarry":{"Farlight":0.0,"The Undertow":0.0,"Vesper":0.0,"Meteor Mite":0.0},"endReset":{"Farlight":0.0,"The Undertow":0.0,"Vesper":0.0,"Meteor Mite":0.0},"rankCarry":{"Farlight":5,"The Undertow":5,"Vesper":6,"Meteor Mite":4},"rankReset":{"Farlight":4,"The Undertow":5,"Vesper":5,"Meteor Mite":4},"post":{"Farlight":{"pinged":11,"taken":2,"missed":7},"The Undertow":{"pinged":14,"taken":3,"missed":9},"Vesper":{"pinged":17,"taken":5,"missed":9},"Meteor Mite":{"pinged":14,"taken":3,"missed":8}}},"90s_30":{"weekly":[{"week":"29 Jun","pings":172,"missed":1.7,"accepted":76.7,"uncovered":9,"callouts":141},{"week":"06 Jul","pings":170,"missed":2.4,"accepted":77.1,"uncovered":8,"callouts":139},{"week":"13 Jul","pings":174,"missed":3.4,"accepted":76.4,"uncovered":5,"callouts":138},{"week":"20 Jul","pings":176,"missed":2.8,"accepted":75.0,"uncovered":12,"callouts":144},{"week":"27 Jul","pings":170,"missed":2.4,"accepted":77.6,"uncovered":5,"callouts":137},{"week":"03 Aug","pings":172,"missed":1.2,"accepted":77.9,"uncovered":4,"callouts":138},{"week":"10 Aug","pings":176,"missed":17.0,"accepted":54.5,"uncovered":14,"callouts":110},{"week":"17 Aug","pings":155,"missed":12.3,"accepted":67.7,"uncovered":16,"callouts":121},{"week":"24 Aug","pings":159,"missed":10.7,"accepted":67.9,"uncovered":16,"callouts":124},{"week":"31 Aug","pings":162,"missed":9.3,"accepted":75.9,"uncovered":4,"callouts":127}],"uncovered":45,"oneMiss":12,"postPings":601,"postMissed":80,"carry":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.68,0.44,0.4,0.4,0.4,0.4,0.4,0.28,0.28,0.28,0.16,0.24,0.24,0.24,0.24,0.24,0.12,0.12,0.12,0.12,0.12,0.12,0.12,0.12,0.12,0.12],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.76,0.68,0.64,0.64,0.52,0.48,0.36,0.36,0.36,0.24,0.24,0.24,0.24,0.24,0.24,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.32,0.2,0.2],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.84,0.8,0.84,0.68,0.76,0.76,0.64,0.64,0.64,0.64,0.4,0.28,0.28,0.16,0.16,0.16,0.16,0.16,0.16,0.04,0.04,0.04,0.04,0.04,0.04],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.88,0.64,0.52,0.68,0.56,0.56,0.44,0.52,0.4,0.4,0.28,0.28,0.28,0.28,0.28,0.16,0.16,0.24,0.24,0.24,0.24,0.24,0.24,0.24,0.12,0.12]},"reset":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.34,0.1,0.08,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.38,0.3,0.26,0.26,0.14,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.08,0.08,0.08,0.08,0.08,0.0,0.0],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.38,0.34,0.38,0.22,0.3,0.3,0.18,0.18,0.18,0.18,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.38,0.14,0.02,0.18,0.06,0.06,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.08,0.08,0.08,0.0,0.0]},"endCarry":{"Farlight":0.12,"The Undertow":0.2,"Vesper":0.04,"Meteor Mite":0.12},"endReset":{"Farlight":0.0,"The Undertow":0.0,"Vesper":0.0,"Meteor Mite":0.0},"rankCarry":{"Farlight":4,"The Undertow":4,"Vesper":5,"Meteor Mite":4},"rankReset":{"Farlight":4,"The Undertow":5,"Vesper":5,"Meteor Mite":4},"post":{"Farlight":{"pinged":11,"taken":3,"missed":5},"The Undertow":{"pinged":14,"taken":5,"missed":6},"Vesper":{"pinged":16,"taken":5,"missed":7},"Meteor Mite":{"pinged":14,"taken":4,"missed":6}}},"90s_60":{"weekly":[{"week":"29 Jun","pings":172,"missed":1.7,"accepted":76.7,"uncovered":9,"callouts":141},{"week":"06 Jul","pings":170,"missed":2.4,"accepted":77.1,"uncovered":8,"callouts":139},{"week":"13 Jul","pings":174,"missed":3.4,"accepted":76.4,"uncovered":5,"callouts":138},{"week":"20 Jul","pings":176,"missed":2.8,"accepted":75.0,"uncovered":12,"callouts":144},{"week":"27 Jul","pings":170,"missed":2.4,"accepted":77.6,"uncovered":5,"callouts":137},{"week":"03 Aug","pings":172,"missed":1.2,"accepted":77.9,"uncovered":4,"callouts":138},{"week":"10 Aug","pings":172,"missed":11.6,"accepted":56.4,"uncovered":13,"callouts":110},{"week":"17 Aug","pings":151,"missed":7.3,"accepted":72.2,"uncovered":12,"callouts":121},{"week":"24 Aug","pings":153,"missed":8.5,"accepted":71.9,"uncovered":14,"callouts":124},{"week":"31 Aug","pings":156,"missed":6.4,"accepted":77.6,"uncovered":6,"callouts":127}],"uncovered":40,"oneMiss":11,"postPings":581,"postMissed":53,"carry":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.68,0.64,0.6,0.6,0.6,0.6,0.6,0.68,0.68,0.68,0.56,0.44,0.44,0.44,0.44,0.44,0.52,0.52,0.52,0.52,0.52,0.52,0.52,0.52,0.52,0.52],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.76,0.8,0.76,0.76,0.64,0.6,0.48,0.48,0.48,0.56,0.56,0.56,0.56,0.56,0.56,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.32,0.32],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.84,0.8,0.84,0.88,0.96,0.96,1.0,1.0,1.0,1.0,0.84,0.72,0.72,0.6,0.6,0.6,0.6,0.6,0.6,0.68,0.68,0.68,0.68,0.68,0.68],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.88,0.64,0.72,0.88,0.76,0.76,0.64,0.72,0.8,0.8,0.68,0.68,0.68,0.68,0.68,0.56,0.56,0.44,0.44,0.44,0.44,0.44,0.44,0.44,0.52,0.52]},"reset":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.34,0.3,0.26,0.26,0.26,0.26,0.26,0.34,0.34,0.34,0.22,0.1,0.1,0.1,0.1,0.1,0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.18],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.38,0.42,0.38,0.38,0.26,0.22,0.1,0.1,0.1,0.18,0.18,0.18,0.18,0.18,0.18,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.06,0.0,0.0],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.38,0.34,0.38,0.42,0.5,0.5,0.58,0.58,0.58,0.58,0.42,0.3,0.3,0.18,0.18,0.18,0.18,0.18,0.18,0.26,0.26,0.26,0.26,0.26,0.26],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.38,0.14,0.22,0.38,0.26,0.26,0.14,0.22,0.3,0.3,0.18,0.18,0.18,0.18,0.18,0.06,0.06,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08]},"endCarry":{"Farlight":0.52,"The Undertow":0.32,"Vesper":0.68,"Meteor Mite":0.52},"endReset":{"Farlight":0.18,"The Undertow":0.0,"Vesper":0.26,"Meteor Mite":0.08},"rankCarry":{"Farlight":2,"The Undertow":3,"Vesper":1,"Meteor Mite":2},"rankReset":{"Farlight":4,"The Undertow":5,"Vesper":4,"Meteor Mite":4},"post":{"Farlight":{"pinged":11,"taken":5,"missed":3},"The Undertow":{"pinged":13,"taken":5,"missed":4},"Vesper":{"pinged":17,"taken":9,"missed":4},"Meteor Mite":{"pinged":14,"taken":6,"missed":3}}},"90s_100":{"weekly":[{"week":"29 Jun","pings":172,"missed":1.7,"accepted":76.7,"uncovered":9,"callouts":141},{"week":"06 Jul","pings":170,"missed":2.4,"accepted":77.1,"uncovered":8,"callouts":139},{"week":"13 Jul","pings":174,"missed":3.4,"accepted":76.4,"uncovered":5,"callouts":138},{"week":"20 Jul","pings":176,"missed":2.8,"accepted":75.0,"uncovered":12,"callouts":144},{"week":"27 Jul","pings":170,"missed":2.4,"accepted":77.6,"uncovered":5,"callouts":137},{"week":"03 Aug","pings":172,"missed":1.2,"accepted":77.9,"uncovered":4,"callouts":138},{"week":"10 Aug","pings":164,"missed":2.4,"accepted":61.6,"uncovered":9,"callouts":110},{"week":"17 Aug","pings":141,"missed":2.8,"accepted":77.3,"uncovered":12,"callouts":121},{"week":"24 Aug","pings":150,"missed":3.3,"accepted":76.0,"uncovered":10,"callouts":124},{"week":"31 Aug","pings":151,"missed":1.3,"accepted":82.1,"uncovered":3,"callouts":127}],"uncovered":29,"oneMiss":0,"postPings":555,"postMissed":14,"carry":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.68,0.84,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,0.76,0.84,0.84,0.84,0.84,0.84,0.92,0.92,0.92,0.92,0.92,0.92,0.92,0.92,0.92,0.92],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.76,1.0,0.88,0.88,0.76,0.72,0.8,0.8,0.8,0.88,0.88,0.88,0.88,0.88,0.88,0.96,0.96,0.96,0.96,0.96,0.96,0.96,0.96,0.96,1.0,1.0],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.84,1.0,0.96,1.0,1.0,1.0,0.88,0.88,0.88,0.88,0.92,0.8,0.8,0.68,0.68,0.68,0.68,0.68,0.68,0.76,0.76,0.76,0.76,0.76,0.76],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.88,0.84,0.92,1.0,0.88,0.88,0.76,0.76,0.84,0.84,0.92,0.92,0.92,0.92,0.92,0.8,0.8,0.68,0.68,0.68,0.68,0.68,0.68,0.68,0.76,0.76]},"reset":{"Farlight":[0.5,0.46,0.54,0.7,0.78,0.86,0.86,0.94,1.0,0.96,0.84,0.84,1.0,1.0,0.88,0.88,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.88,0.92,1.0,1.0,1.0,0.88,0.96,1.0,1.0,0.88,1.0,0.88,0.96,1.0,1.0,0.96,0.8,0.8,0.84,0.84,0.34,0.5,0.66,0.66,0.66,0.66,0.66,0.54,0.54,0.54,0.42,0.5,0.5,0.5,0.5,0.5,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.58,0.58],"The Undertow":[0.58,0.46,0.62,0.62,0.78,0.86,0.86,0.94,0.98,1.0,0.96,1.0,1.0,1.0,0.88,0.88,1.0,1.0,0.92,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.96,1.0,1.0,1.0,1.0,0.88,0.92,0.92,0.92,0.88,0.88,0.96,1.0,1.0,1.0,1.0,0.88,0.38,0.62,0.58,0.58,0.46,0.42,0.5,0.5,0.5,0.58,0.58,0.58,0.58,0.58,0.58,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.66,0.74,0.74],"Vesper":[0.58,0.54,0.78,0.94,0.88,1.0,0.88,0.96,1.0,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,0.96,0.96,0.96,1.0,0.84,0.84,1.0,1.0,1.0,0.88,1.0,1.0,1.0,1.0,1.0,1.0,0.88,0.88,0.88,1.0,1.0,0.96,0.88,0.96,0.96,0.88,0.96,0.96,0.38,0.54,0.58,0.82,0.82,0.82,0.7,0.7,0.7,0.7,0.74,0.62,0.62,0.5,0.5,0.5,0.5,0.5,0.5,0.58,0.58,0.58,0.58,0.58,0.58],"Meteor Mite":[0.5,0.5,0.46,0.62,0.7,0.42,0.58,0.66,0.9,1.0,1.0,0.96,0.84,0.88,0.92,0.8,0.88,0.88,0.96,0.96,0.76,0.92,0.92,0.92,0.84,0.68,0.84,0.84,1.0,0.96,0.96,0.96,0.96,1.0,0.88,0.96,1.0,0.96,0.88,0.88,1.0,1.0,0.96,1.0,0.38,0.34,0.42,0.5,0.38,0.38,0.26,0.26,0.34,0.34,0.42,0.42,0.42,0.42,0.42,0.3,0.3,0.18,0.18,0.18,0.18,0.18,0.18,0.18,0.26,0.26]},"endCarry":{"Farlight":0.92,"The Undertow":1.0,"Vesper":0.76,"Meteor Mite":0.76},"endReset":{"Farlight":0.58,"The Undertow":0.74,"Vesper":0.58,"Meteor Mite":0.26},"rankCarry":{"Farlight":1,"The Undertow":1,"Vesper":1,"Meteor Mite":2},"rankReset":{"Farlight":1,"The Undertow":1,"Vesper":1,"Meteor Mite":4},"post":{"Farlight":{"pinged":11,"taken":7,"missed":0},"The Undertow":{"pinged":13,"taken":9,"missed":0},"Vesper":{"pinged":16,"taken":10,"missed":1},"Meteor Mite":{"pinged":12,"taken":6,"missed":0}}},"60s_from_29jun":{"weekly":[{"week":"29 Jun","pings":172,"missed":26.7,"accepted":56.4,"uncovered":44,"callouts":141},{"week":"06 Jul","pings":170,"missed":27.6,"accepted":57.6,"uncovered":41,"callouts":139},{"week":"13 Jul","pings":174,"missed":28.2,"accepted":56.3,"uncovered":40,"callouts":138},{"week":"20 Jul","pings":176,"missed":26.1,"accepted":55.7,"uncovered":46,"callouts":144},{"week":"27 Jul","pings":170,"missed":27.1,"accepted":59.4,"uncovered":36,"callouts":137},{"week":"03 Aug","pings":172,"missed":27.3,"accepted":57.6,"uncovered":39,"callouts":138},{"week":"10 Aug","pings":177,"missed":27.1,"accepted":50.8,"uncovered":20,"callouts":110},{"week":"17 Aug","pings":158,"missed":17.7,"accepted":65.8,"uncovered":17,"callouts":121},{"week":"24 Aug","pings":162,"missed":14.8,"accepted":66.7,"uncovered":16,"callouts":124},{"week":"31 Aug","pings":165,"missed":12.7,"accepted":72.7,"uncovered":7,"callouts":127}],"uncovered":49,"oneMiss":21,"postPings":611,"postMissed":110,"carry":{"Farlight":[0.5,0.26,0.0,0.08,0.0,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.0,0.08,0.0,0.0,0.08,0.0,0.0,0.08,0.0,0.0,0.08,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"The Undertow":[0.18,0.06,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.08,0.08,0.0,0.0,0.08,0.08,0.0,0.0,0.08,0.0,0.0,0.04,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Vesper":[0.38,0.14,0.18,0.14,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.08,0.08,0.0,0.08,0.08,0.08,0.08,0.0,0.08,0.08,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.16,0.16,0.04,0.04,0.04,0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Meteor Mite":[0.5,0.5,0.26,0.22,0.1,0.0,0.08,0.0,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.16,0.04,0.04,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"reset":{"Farlight":[0.5,0.26,0.0,0.08,0.0,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.0,0.08,0.0,0.0,0.08,0.0,0.0,0.08,0.0,0.0,0.08,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.34,0.1,0.08,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"The Undertow":[0.18,0.06,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.08,0.08,0.0,0.0,0.08,0.08,0.0,0.0,0.08,0.0,0.38,0.3,0.06,0.06,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Vesper":[0.38,0.14,0.18,0.14,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.08,0.08,0.0,0.08,0.08,0.08,0.08,0.0,0.08,0.08,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.08,0.0,0.08,0.08,0.0,0.0,0.0,0.38,0.34,0.38,0.22,0.3,0.3,0.18,0.18,0.18,0.18,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"Meteor Mite":[0.5,0.5,0.26,0.22,0.1,0.0,0.08,0.0,0.08,0.08,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.0,0.08,0.08,0.0,0.0,0.08,0.08,0.08,0.0,0.38,0.14,0.02,0.18,0.06,0.06,0.0,0.08,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]},"endCarry":{"Farlight":0.0,"The Undertow":0.0,"Vesper":0.0,"Meteor Mite":0.0},"endReset":{"Farlight":0.0,"The Undertow":0.0,"Vesper":0.0,"Meteor Mite":0.0},"rankCarry":{"Farlight":5,"The Undertow":5,"Vesper":6,"Meteor Mite":4},"rankReset":{"Farlight":4,"The Undertow":5,"Vesper":5,"Meteor Mite":4},"post":{"Farlight":{"pinged":11,"taken":2,"missed":7},"The Undertow":{"pinged":14,"taken":3,"missed":9},"Vesper":{"pinged":17,"taken":5,"missed":9},"Meteor Mite":{"pinged":14,"taken":3,"missed":8}}}};
+const SC=[["actual","Actual (60s)","--s0"],["90s_100","90s saves 100%","--s1"],["90s_60","90s saves 60%","--s2"],["90s_30","90s saves 30%","--s3"]];
+const FOUR=["Farlight","The Undertow","Vesper","Meteor Mite"];
+const css=v=>`var(${v})`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct=(a,b)=>(100*a/b).toFixed(1)+"%";
+/* key figures */
+const A=D.actual,F=[["Missed pings after 12 Aug",s=>pct(D[s].postMissed,D[s].postPings)],["Callouts nobody took after 12 Aug",s=>D[s].uncovered],["Callouts that stopped after one miss",s=>D[s].oneMiss]];
+document.getElementById("figs").innerHTML=F.map(([k,f])=>`<div class="fg"><div class="k">${k}</div><div class="row"><span class="big">${f("actual")}</span><span class="arrow">actual</span></div><div class="sub">With 90s: ${f("90s_30")} · ${f("90s_60")} · ${f("90s_100")} <br>(saving 30% · 60% · 100% of extra misses)</div></div>`).join("");
+const legend=(id,list)=>document.getElementById(id).innerHTML=list.map(([,n,c])=>`<span><i style="background:${css(c)}"></i>${n}</span>`).join("");
+legend("lg1",SC);legend("lg2",SC);legend("lg3",[["actual","Actual","--s0"],["r","60s from 29 Jun","--s4"]]);
+/* generic line chart */
+function lineChart(box,series,labels,opt){
+  const svg=box.querySelector("svg"),tip=box.querySelector(".tip");
+  const draw=()=>{
+    const W=box.clientWidth,H=box.clientHeight;if(W<60||H<60)return;const m={l:40,r:opt.rpad??16,t:12,b:28};
+    const iw=W-m.l-m.r,ih=H-m.t-m.b,n=labels.length;
+    const x=i=>m.l+(n<2?0:i*iw/(n-1)),y=v=>m.t+ih-(v-opt.min)/(opt.max-opt.min)*ih;
+    let g="";
+    for(const t of opt.ticks)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${opt.fmt(t)}</text>`;
+    const every=W<520?opt.skipNarrow:opt.skip;
+    labels.forEach((l,i)=>{if(i%every===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${l}</text>`});
+    if(opt.markAt!=null)g+=`<line x1="${x(opt.markAt)}" x2="${x(opt.markAt)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--soft)" stroke-dasharray="3 3"/><text x="${x(opt.markAt)+4}" y="${m.t+12}">4.2</text>`;
+    series.slice().reverse().forEach(s=>{g+=`<path d="${s.v.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join("")}" fill="none" stroke="${css(s.c)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`});
+    if(opt.endLabels&&W>=520){
+      let ys=series.map(s=>({s,yy:y(s.v[n-1])})).sort((a,b)=>a.yy-b.yy);
+      for(let i=1;i<ys.length;i++)if(ys[i].yy-ys[i-1].yy<15)ys[i].yy=ys[i-1].yy+15;
+      ys.forEach(o=>g+=`<text class="lab" x="${x(n-1)+8}" y="${o.yy+4}">${o.s.short}</text>`);
+    }
+    g+=`<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${m.t+ih}" stroke="var(--soft)" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
+    svg.innerHTML=g;
+    const rect=svg.querySelector("rect"),cross=svg.querySelector(".cross");
+    const move=e=>{const b=svg.getBoundingClientRect();const px=e.clientX-b.left;const i=Math.max(0,Math.min(n-1,Math.round((px-m.l)/(iw/(n-1||1)))));
+      cross.setAttribute("x1",x(i));cross.setAttribute("x2",x(i));cross.setAttribute("opacity",.6);
+      tip.innerHTML=`<b>${esc(opt.tipLabel(i))}</b><br>`+series.map(s=>`<span class="sw" style="background:${css(s.c)}"></span>${esc(s.name)}: ${opt.fmtTip(s.v[i])}`).join("<br>");
+      tip.style.opacity=1;const tx=x(i)+12+tip.offsetWidth>W?x(i)-tip.offsetWidth-12:x(i)+12;tip.style.left=tx+"px";tip.style.top=m.t+"px"};
+    rect.addEventListener("pointermove",move);rect.addEventListener("pointerleave",()=>{tip.style.opacity=0;cross.setAttribute("opacity",0)});
+  };
+  const ro=new ResizeObserver(draw);ro.observe(box);return draw;
+}
+/* chart 1 */
+const weeks=A.weekly.map(w=>w.week);
+lineChart(document.getElementById("f1"),SC.map(([k,n,c])=>({name:n,short:n.replace("90s saves ","").replace("Actual (60s)","Actual"),c,v:D[k].weekly.map(w=>w.missed)})),weeks,
+  {min:0,max:25,ticks:[0,5,10,15,20,25],fmt:t=>t+"%",fmtTip:v=>v.toFixed(1)+"%",skip:1,skipNarrow:2,markAt:6,rpad:70,endLabels:true,tipLabel:i=>"Week of "+weeks[i]});
+document.getElementById("t1").innerHTML=`<table><thead><tr><th>Week of</th>${SC.map(s=>`<th class="n">${s[1]}</th>`).join("")}</tr></thead><tbody>${weeks.map((w,i)=>`<tr><td>${w}</td>${SC.map(([k])=>{const r=D[k].weekly[i];return `<td class="n">${r.missed}% <span style="color:var(--soft)">(${r.uncovered} untaken)</span></td>`}).join("")}</tr>`).join("")}</tbody></table>`;
+/* chart 3: reverse */
+const R=D["60s_from_29jun"];
+lineChart(document.getElementById("f3"),[{name:"Actual",short:"Actual",c:"--s0",v:A.weekly.map(w=>w.missed)},{name:"60s from 29 Jun",short:"60s early",c:"--s4",v:R.weekly.map(w=>w.missed)}],weeks,
+  {min:0,max:30,ticks:[0,10,20,30],fmt:t=>t+"%",fmtTip:v=>v.toFixed(1)+"%",skip:2,skipNarrow:3,markAt:6,tipLabel:i=>"Week of "+weeks[i]});
+/* small multiples */
+const days=[];{const s=new Date(2026,5,29);for(let i=0;i<A.carry.Farlight.length;i++){const d=new Date(s);d.setDate(s.getDate()+i);days.push(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}}
+let mode="carry";
+const multi=document.getElementById("multi");
+multi.innerHTML=FOUR.map((r,i)=>`<div><h3>${r}</h3><div class="fig sm" id="m${i}"><svg></svg><div class="tip"></div></div></div>`).join("");
+const draws=FOUR.map((r,i)=>{const ser=()=>SC.map(([k,n,c])=>({name:n,short:n,c,v:D[k][mode][r]}));
+  const f=()=>{const box=document.getElementById("m"+i);const chart=lineChart(box,ser(),days,{min:0,max:1,ticks:[0,.5,1],fmt:t=>t.toFixed(1),fmtTip:v=>v.toFixed(2),skip:14,skipNarrow:21,markAt:44,tipLabel:j=>days[j]});return chart};return f});
+let renders=draws.map(f=>f());
+const note=()=>document.getElementById("togNote").textContent=mode==="carry"?"Scores carried over from before 4.2 (the four start 12 Aug at 0.84 to 1.0). Use this view if scores survive a deploy.":"Everyone reset to 0.5 on 12 Aug, as if the deploy restarted the service. Recovery is harder from a lower start.";
+note();
+const setMode=m=>{mode=m;document.getElementById("bCarry").setAttribute("aria-pressed",m==="carry");document.getElementById("bReset").setAttribute("aria-pressed",m==="reset");multi.innerHTML=FOUR.map((r,i)=>`<div><h3>${r}</h3><div class="fig sm" id="m${i}"><svg></svg><div class="tip"></div></div></div>`).join("");renders=draws.map(f=>f());note()};
+document.getElementById("bCarry").addEventListener("click",()=>setMode("carry"));
+document.getElementById("bReset").addEventListener("click",()=>setMode("reset"));
+/* results table */
+const cell=(k,r,kind)=>{const e=D[k][kind==="carry"?"endCarry":"endReset"][r],rk=D[k][kind==="carry"?"rankCarry":"rankReset"][r];return `${e.toFixed(2)} · #${rk}`};
+document.getElementById("t2").innerHTML=`<table><thead><tr><th>Scenario</th><th class="n">Missed</th><th class="n">Untaken callouts</th>${FOUR.map(r=>`<th class="n">${r}</th>`).join("")}</tr></thead><tbody>${SC.map(([k,n])=>`<tr><td><strong>${n}</strong><br><span style="color:var(--soft);font-size:13px">carried / reset</span></td><td class="n">${pct(D[k].postMissed,D[k].postPings)}</td><td class="n">${D[k].uncovered}</td>${FOUR.map(r=>`<td class="n">${cell(k,r,"carry")}<br><span style="color:var(--soft)">${cell(k,r,"reset")}</span></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+</script>
+</body>
+</html>
